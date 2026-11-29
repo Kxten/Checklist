@@ -3,25 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AmbuCheck 3D — Volkswagen Crafter MSB</title>
+  <title>AmbuCheck 3D — VW Crafter Vision Ambulanze</title>
   <style>
     :root {
-      --bg-dark: #0b111e;
-      --bg-panel: rgba(17, 25, 42, 0.88);
-      --bg-card: rgba(26, 38, 62, 0.85);
+      --bg-dark: #090e1a;
+      --bg-panel: rgba(15, 23, 42, 0.88);
+      --bg-card: rgba(24, 36, 59, 0.86);
       --border: rgba(148, 163, 184, 0.18);
-      --text: #f1f5f9;
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #ef4444;
-      --accent-soft: rgba(239, 68, 68, 0.16);
 
-      /* Codice colore funzionale soccorso */
-      --cat-trauma: #ef4444;    /* Rosso: Circolazione & Trauma */
-      --cat-airway: #3b82f6;    /* Blu: Vie Aeree & Ossigeno */
-      --cat-med: #10b981;       /* Verde: Medicazione & DPI */
-      --cat-ped: #eab308;       /* Giallo: Pediatrico, Farmaci & Diagnostica */
-      --cat-immob: #a855f7;     /* Viola: Immobilizzazione & Trasporto */
-      --cat-custom: #64748b;    /* Grigio/Arancio: Personalizzato / Vuoto */
+      --cat-trauma: #ef4444;
+      --cat-airway: #3b82f6;
+      --cat-med: #10b981;
+      --cat-ped: #eab308;
+      --cat-immob: #a855f7;
+      --cat-custom: #64748b;
     }
 
     * {
@@ -33,7 +30,7 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at 50% 20%, #172540 0%, var(--bg-dark) 75%);
+      background: radial-gradient(circle at 50% 18%, #16233b 0%, var(--bg-dark) 78%);
       color: var(--text);
       height: 100dvh;
       overflow: hidden;
@@ -42,7 +39,6 @@
       user-select: none;
     }
 
-    /* HEADER SUPERIORE */
     header {
       position: relative;
       z-index: 20;
@@ -71,7 +67,7 @@
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 15px;
+      font-size: 16px;
       box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
     }
 
@@ -79,7 +75,6 @@
       font-weight: 700;
       font-size: 15px;
       line-height: 1.1;
-      letter-spacing: -0.01em;
     }
 
     .brand-sub {
@@ -98,11 +93,10 @@
       padding: 8px 34px 8px 34px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: rgba(11, 17, 30, 0.75);
+      background: rgba(9, 14, 26, 0.78);
       color: var(--text);
       font-size: 13.5px;
       outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .search-box input:focus {
@@ -116,7 +110,7 @@
       top: 50%;
       transform: translateY(-50%);
       font-size: 14px;
-      opacity: 0.7;
+      opacity: 0.72;
       pointer-events: none;
     }
 
@@ -139,10 +133,10 @@
       top: calc(100% + 6px);
       left: 0;
       right: 0;
-      background: #131d31;
+      background: #111b2e;
       border: 1px solid rgba(148, 163, 184, 0.28);
       border-radius: 12px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
       max-height: 300px;
       overflow-y: auto;
       display: none;
@@ -161,16 +155,8 @@
 
     .search-item:last-child { border-bottom: none; }
     .search-item:hover { background: rgba(56, 189, 248, 0.12); }
-
-    .search-item-title {
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .search-item-meta {
-      font-size: 11px;
-      color: var(--muted);
-    }
+    .search-item-title { font-size: 13px; font-weight: 600; }
+    .search-item-meta { font-size: 11px; color: var(--muted); }
 
     .cat-dot {
       width: 10px;
@@ -226,7 +212,6 @@
       color: #fff;
     }
 
-    /* AREA PRINCIPALE 3D */
     .workspace {
       position: relative;
       flex: 1;
@@ -242,7 +227,20 @@
       touch-action: none;
     }
 
-    /* LEGENDA CODICE COLORE */
+    .model-status {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 15;
+      background: var(--bg-panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
     .legend-pill {
       position: absolute;
       top: 12px;
@@ -257,7 +255,7 @@
       flex-direction: column;
       gap: 5px;
       font-size: 11px;
-      max-width: 225px;
+      max-width: 230px;
     }
 
     .legend-header {
@@ -284,7 +282,6 @@
       color: var(--muted);
     }
 
-    /* TELECAMERA RAPIDA IN BASSO */
     .camera-bar {
       position: absolute;
       bottom: 14px;
@@ -327,7 +324,6 @@
       box-shadow: 0 3px 10px rgba(239, 68, 68, 0.4);
     }
 
-    /* ETICHETTA HOVER IN 3D */
     .hover-tooltip {
       position: fixed;
       pointer-events: none;
@@ -352,7 +348,6 @@
       color: #94a3b8;
     }
 
-    /* PANNELLO LATERALE / DRAWER DETTAGLIO BOX */
     .drawer {
       width: 390px;
       max-width: 100vw;
@@ -382,12 +377,8 @@
     }
 
     @media (min-width: 821px) {
-      .drawer {
-        display: none;
-      }
-      .drawer.open {
-        display: flex;
-      }
+      .drawer { display: none; }
+      .drawer.open { display: flex; }
     }
 
     .drawer-header {
@@ -413,17 +404,8 @@
       margin-bottom: 5px;
     }
 
-    .drawer-title {
-      font-size: 17px;
-      font-weight: 700;
-      line-height: 1.25;
-    }
-
-    .drawer-zone {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .drawer-title { font-size: 17px; font-weight: 700; line-height: 1.25; }
+    .drawer-zone { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
     .close-btn {
       background: rgba(255, 255, 255, 0.08);
@@ -443,11 +425,11 @@
       padding: 14px 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .edit-box-meta {
-      background: rgba(11, 17, 30, 0.55);
+      background: rgba(9, 14, 26, 0.55);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 11px;
@@ -474,10 +456,6 @@
       outline: none;
     }
 
-    .input:focus, .select:focus {
-      border-color: #38bdf8;
-    }
-
     .item-row {
       display: flex;
       align-items: center;
@@ -501,21 +479,9 @@
       flex-shrink: 0;
     }
 
-    .item-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .item-name {
-      font-size: 13.5px;
-      font-weight: 600;
-      word-break: break-word;
-    }
-
-    .item-qty {
-      font-size: 11.5px;
-      color: var(--muted);
-    }
+    .item-info { flex: 1; min-width: 0; }
+    .item-name { font-size: 13.5px; font-weight: 600; word-break: break-word; }
+    .item-qty { font-size: 11.5px; color: var(--muted); }
 
     .icon-btn {
       background: none;
@@ -527,16 +493,9 @@
       border-radius: 6px;
     }
 
-    .icon-btn:hover {
-      color: #f87171;
-      background: rgba(239, 68, 68, 0.12);
-    }
+    .icon-btn:hover { color: #f87171; background: rgba(239, 68, 68, 0.12); }
 
-    .add-item-form {
-      display: flex;
-      gap: 6px;
-      margin-top: 4px;
-    }
+    .add-item-form { display: flex; gap: 6px; margin-top: 4px; }
 
     .drawer-footer {
       padding: 12px 16px;
@@ -545,10 +504,9 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      background: rgba(11, 17, 30, 0.5);
+      background: rgba(9, 14, 26, 0.5);
     }
 
-    /* MODAL IMPOSTAZIONI / QUIZ */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -565,8 +523,8 @@
 
     .modal {
       width: 100%;
-      max-width: 480px;
-      background: #131d31;
+      max-width: 490px;
+      background: #111b2e;
       border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 18px;
       padding: 18px;
@@ -604,24 +562,17 @@
     }
 
     .quiz-banner.active { display: flex; }
-
-    .empty-state {
-      text-align: center;
-      padding: 28px 12px;
-      color: var(--muted);
-      font-size: 13px;
-    }
+    .empty-state { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 13px; }
   </style>
 </head>
 <body>
 
-  <!-- BARRA SUPERIORE -->
   <header>
     <div class="brand">
       <div class="brand-badge">+</div>
       <div>
         <div class="brand-title">AmbuCheck 3D</div>
-        <div class="brand-sub">VW Crafter • Allestimento MSB</div>
+        <div class="brand-sub">VW Crafter • Vano Sanitario</div>
       </div>
     </div>
 
@@ -633,13 +584,12 @@
     </div>
 
     <div class="header-actions">
-      <button id="editModeBtn" class="btn" title="Attiva/disattiva modifica">✏️ Modifica</button>
-      <button id="quizBtn" class="btn" title="Allenamento memoria">🎯 Quiz</button>
-      <button id="settingsBtn" class="btn" title="Impostazioni e backup">⚙️</button>
+      <button id="editModeBtn" class="btn">✏️ Modifica</button>
+      <button id="quizBtn" class="btn">🎯 Quiz</button>
+      <button id="settingsBtn" class="btn">⚙️</button>
     </div>
   </header>
 
-  <!-- BANNER QUIZ -->
   <div id="quizBanner" class="quiz-banner">
     <div>
       <div style="font-size:11px; color:#38bdf8; font-weight:700;">MODALITÀ QUIZ • PUNTEGGIO: <span id="quizScore">0</span></div>
@@ -648,10 +598,10 @@
     <button id="quizStopBtn" class="btn danger" style="padding:6px 10px;">Esci</button>
   </div>
 
-  <!-- AREA DI LAVORO -->
   <div class="workspace">
     <div id="canvas-container">
-      <!-- Legenda codici colore -->
+      <div id="modelStatus" class="model-status">Modello: Crafter 3D (procedurale)</div>
+
       <div class="legend-pill">
         <div class="legend-header" id="legendToggle">
           <span>🎨 Codice Colore Presidi</span>
@@ -666,7 +616,6 @@
         </div>
       </div>
 
-      <!-- Controlli rapidi telecamera -->
       <div class="camera-bar">
         <button class="cam-btn active" data-view="interior">🚑 Interno</button>
         <button class="cam-btn" data-view="left">⬅️ Parete SX</button>
@@ -676,7 +625,6 @@
       </div>
     </div>
 
-    <!-- DRAWER CONTENUTO BOX -->
     <aside id="drawer" class="drawer">
       <div class="drawer-header">
         <div>
@@ -699,19 +647,30 @@
     </aside>
   </div>
 
-  <!-- TOOLTIP HOVER -->
   <div id="hoverTooltip" class="hover-tooltip"></div>
 
-  <!-- MODAL IMPOSTAZIONI -->
   <div id="settingsModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-title">
-        <span>⚙️ Gestione Ambulanza & Backup</span>
+        <span>⚙️ Impostazioni, Modello .GLB & Backup</span>
         <button id="closeSettingsBtn" class="close-btn">✕</button>
       </div>
+
       <p style="font-size:12.5px; color:var(--muted); line-height:1.45;">
-        Le modifiche vengono salvate automaticamente nel browser. Puoi svuotare tutti i box per partire da zero, ripristinare la checklist MSB standard o esportare/importare il file <strong>.json</strong> da condividere con l'equipaggio.
+        Puoi caricare un file <strong>.glb</strong> locale per testarlo subito oppure mettere un file <code>ambulanza.glb</code> nella repository GitHub. Le checklist si salvano automaticamente nel browser.
       </p>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <label class="btn" style="flex:1; justify-content:center; padding:10px; cursor:pointer;">
+          📦 Carica file .glb locale
+          <input id="glbFileInput" type="file" accept=".glb,.gltf" style="display:none;" />
+        </label>
+        <button id="useProceduralBtn" class="btn" style="padding:10px;">
+          🔄 Usa 3D integrato
+        </button>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border);" />
 
       <div style="display:flex; flex-direction:column; gap:8px;">
         <button id="clearAllItemsBtn" class="btn danger" style="justify-content:center; padding:10px;">
@@ -736,7 +695,6 @@
     </div>
   </div>
 
-  <!-- THREE.JS + ORBITCONTROLS -->
   <script type="importmap">
     {
       "imports": {
@@ -749,8 +707,9 @@
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-    const STORAGE_KEY = 'ambucheck_crafter_v1';
+    const STORAGE_KEY = 'ambucheck_crafter_v2';
 
     const CATEGORIES = {
       trauma: { label: 'Trauma & Circolazione', color: '#ef4444', hex: 0xef4444 },
@@ -761,67 +720,44 @@
       custom: { label: 'Scomparto Libero', color: '#64748b', hex: 0x64748b }
     };
 
-    // Configurazione iniziale basata su VW Crafter allestimento sanitario italiano
+    // Coordinate in scala reale (metri): vano sanitario lungo ~3.15m (-1.35 a +1.80), larghezza ~1.74m
     const DEFAULT_DATA = {
       boxes: [
         {
           id: 'sx_pensile_1',
-          name: 'Pensile SX 1 — Ventilazione & O2',
+          name: 'Pensile SX 1 — Vie Aeree & O2',
           zone: 'Parete Sinistra (Alto)',
           category: 'airway',
-          pos: [-0.95, 1.88, -0.45],
-          size: [0.42, 0.36, 0.82],
-          doorAxis: 'x',
-          doorDir: 1,
+          pos: [-0.68, 1.96, -0.55],
+          size: [0.34, 0.30, 0.92],
           items: [
             { id: 'i1', name: 'Pallone autoespandibile (Ambu) adulto', qty: '1', checked: false },
             { id: 'i2', name: 'Maschere ossigeno alta concentrazione', qty: '3', checked: false },
-            { id: 'i3', name: 'Cannule di Guedel (misure assortite)', qty: '1 set', checked: false },
-            { id: 'i4', name: 'Occhialini / cannule nasali O2', qty: '4', checked: false }
+            { id: 'i3', name: 'Cannule di Guedel assortite', qty: '1 set', checked: false }
           ]
         },
         {
           id: 'sx_pensile_2',
-          name: 'Pensile SX 2 — Medicazione & Ferite',
+          name: 'Pensile SX 2 — Medicazione',
           zone: 'Parete Sinistra (Alto)',
           category: 'med',
-          pos: [-0.95, 1.88, 0.45],
-          size: [0.42, 0.36, 0.82],
-          doorAxis: 'x',
-          doorDir: 1,
+          pos: [-0.68, 1.96, 0.45],
+          size: [0.34, 0.30, 0.92],
           items: [
-            { id: 'i5', name: 'Garze sterili 10x10 e bendaggi', qty: '1 scorta', checked: false },
-            { id: 'i6', name: 'Clorexidina / fisiologica lavaggio', qty: '4 flaconi', checked: false },
-            { id: 'i7', name: 'Cerotti, telini sterili e forbici trauma', qty: '1 set', checked: false }
+            { id: 'i4', name: 'Garze sterili e bendaggi', qty: '1 scorta', checked: false },
+            { id: 'i5', name: 'Fisiologica / disinfettanti', qty: '4 flaconi', checked: false }
           ]
         },
         {
-          id: 'sx_cassetto_1',
-          name: 'Cassetto SX A — Diagnostica & Farmaci',
-          zone: 'Parete Sinistra (Cassettiera)',
+          id: 'sx_cassettiera_1',
+          name: 'Cassettiera SX — Diagnostica & DPI',
+          zone: 'Parete Sinistra (Modulo Centrale)',
           category: 'ped',
-          pos: [-0.92, 1.28, -0.55],
-          size: [0.46, 0.24, 0.65],
-          doorAxis: 'x',
-          doorDir: 1,
+          pos: [-0.64, 1.28, -0.55],
+          size: [0.40, 0.44, 0.78],
           items: [
-            { id: 'i8', name: 'Pulsossimetro da dito + fonendoscopio', qty: '1', checked: false },
-            { id: 'i9', name: 'Sfigmomanometro + glucometro + strisce', qty: '1', checked: false },
-            { id: 'i10', name: 'Bustine ghiaccio istantaneo', qty: '4', checked: false }
-          ]
-        },
-        {
-          id: 'sx_cassetto_2',
-          name: 'Cassetto SX B — DPI & Protezione',
-          zone: 'Parete Sinistra (Cassettiera)',
-          category: 'med',
-          pos: [-0.92, 1.00, -0.55],
-          size: [0.46, 0.24, 0.65],
-          doorAxis: 'x',
-          doorDir: 1,
-          items: [
-            { id: 'i11', name: 'Guanti nitrile (S, M, L, XL)', qty: 'Scorte', checked: false },
-            { id: 'i12', name: 'Mascherine FFP2, occhiali/visiere, camici', qty: '1 kit', checked: false }
+            { id: 'i6', name: 'Saturimetro, fonendoscopio, sfigmomanometro', qty: '1 set', checked: false },
+            { id: 'i7', name: 'Guanti nitrile (S-XL) e DPI', qty: 'Scorte', checked: false }
           ]
         },
         {
@@ -829,88 +765,70 @@
           name: 'Zaino Emergenza Rosso',
           zone: 'Panca / Ripiano SX',
           category: 'trauma',
-          pos: [-0.88, 1.14, 0.35],
-          size: [0.42, 0.48, 0.44],
-          doorAxis: 'x',
-          doorDir: 1,
+          pos: [-0.62, 1.05, 0.35],
+          size: [0.38, 0.46, 0.42],
           items: [
-            { id: 'i13', name: 'Lacci emostatici e medicazioni emostatiche', qty: '2', checked: false },
-            { id: 'i14', name: 'Pallone Ambu + maschere + Guedel', qty: '1 set', checked: false },
-            { id: 'i15', name: 'Fisiologica, garze, siringhe e guanti', qty: '1 set', checked: false }
+            { id: 'i8', name: 'Lacci emostatici e medicazioni trauma', qty: '2', checked: false },
+            { id: 'i9', name: 'Presidi ventilazione e garze', qty: '1 set', checked: false }
           ]
         },
         {
           id: 'zaino_pediatrico',
-          name: 'Borsa / Zaino Pediatrico',
+          name: 'Borsa Pediatrica',
           zone: 'Ripiano Inferiore SX',
           category: 'ped',
-          pos: [-0.90, 0.62, 0.35],
-          size: [0.38, 0.34, 0.40],
-          doorAxis: 'x',
-          doorDir: 1,
+          pos: [-0.62, 0.62, 0.35],
+          size: [0.36, 0.32, 0.38],
           items: [
-            { id: 'i16', name: 'Pallone e maschere pediatriche / neonatali', qty: '1 set', checked: false },
-            { id: 'i17', name: 'Saturimetro pediatrico e cannule Guedel bimbo', qty: '1 set', checked: false }
+            { id: 'i10', name: 'Maschere e pallone pediatrico', qty: '1 set', checked: false },
+            { id: 'i11', name: 'Saturimetro pediatrico', qty: '1', checked: false }
           ]
         },
         {
-          id: 'dx_dae_monitor',
-          name: 'DAE & Aspiratore Portatile',
+          id: 'dx_dae_aspiratore',
+          name: 'DAE & Aspiratore',
           zone: 'Parete Destra (Ripiano Alto)',
           category: 'trauma',
-          pos: [0.92, 1.55, -0.25],
-          size: [0.42, 0.36, 0.68],
-          doorAxis: 'x',
-          doorDir: -1,
+          pos: [0.66, 1.56, -0.35],
+          size: [0.36, 0.34, 0.72],
           items: [
-            { id: 'i18', name: 'Defibrillatore Semiautomatico (DAE) + piastre', qty: '1', checked: false },
-            { id: 'i19', name: 'Kit rasoio, forbici, asciugamano e guanti DAE', qty: '1', checked: false },
-            { id: 'i20', name: 'Aspiratore secreti portatile + sondini', qty: '1', checked: false }
+            { id: 'i12', name: 'Defibrillatore DAE + piastre adulto/ped.', qty: '1', checked: false },
+            { id: 'i13', name: 'Aspiratore secreti + sondini', qty: '1', checked: false }
           ]
         },
         {
           id: 'dx_bombole_o2',
-          name: 'Bombole Ossigeno Fisse & Portatile',
+          name: 'Bombole Ossigeno O2',
           zone: 'Parete Destra (Alloggiamento)',
           category: 'airway',
-          pos: [0.94, 1.05, 0.45],
-          size: [0.40, 0.78, 0.52],
-          doorAxis: 'x',
-          doorDir: -1,
+          pos: [0.68, 1.02, 0.45],
+          size: [0.36, 0.74, 0.48],
           items: [
-            { id: 'i21', name: 'Bombole O2 fisse con manometro e flussimetro', qty: '2', checked: false },
-            { id: 'i22', name: 'Bombola O2 portatile con riduttore e maschera', qty: '1', checked: false },
-            { id: 'i23', name: 'Chiave apertura bombole di scorta', qty: '1', checked: false }
+            { id: 'i14', name: 'Bombole O2 fisse con manometro', qty: '2', checked: false },
+            { id: 'i15', name: 'Bombola O2 portatile', qty: '1', checked: false }
           ]
         },
         {
           id: 'retro_immobilizzazione',
-          name: 'Vano Posteriore — Tavola Spinale & Steccobende',
+          name: 'Vano Posteriore — Spinale & Steccobende',
           zone: 'Retro / Portelloni Posteriori',
           category: 'immob',
-          pos: [0.0, 1.25, 1.72],
-          size: [1.35, 0.45, 0.36],
-          doorAxis: 'z',
-          doorDir: 1,
+          pos: [0.0, 1.38, 1.62],
+          size: [1.38, 0.42, 0.30],
           items: [
-            { id: 'i24', name: 'Tavola spinale + fermacapo + ragno', qty: '1 set', checked: false },
-            { id: 'i25', name: 'Barella cucchiaio + collarini cervicali', qty: '1 set', checked: false },
-            { id: 'i26', name: 'Steccobende arti (superiori/inferiori)', qty: '1 set', checked: false },
-            { id: 'i27', name: 'Telo portaferiti e coperte isotermiche', qty: '2', checked: false }
+            { id: 'i16', name: 'Tavola spinale, fermacapo e ragno', qty: '1 set', checked: false },
+            { id: 'i17', name: 'Barella cucchiaio, collarini e steccobende', qty: '1 set', checked: false }
           ]
         },
         {
-          id: 'gavone_esterno_dx',
-          name: 'Gavone Esterno Destro — Soccorso / Extra',
-          zone: 'Fiancata Destra Esterna',
-          category: 'immob',
-          pos: [1.08, 0.62, -0.85],
-          size: [0.24, 0.46, 0.72],
-          doorAxis: 'x',
-          doorDir: -1,
+          id: 'sportello_tecnico_sx',
+          name: 'Sportello Tecnico / Impianti SX',
+          zone: 'Fiancata Esterna Sinistra',
+          category: 'custom',
+          pos: [-1.04, 1.15, -0.15],
+          size: [0.08, 0.65, 0.82],
           items: [
-            { id: 'i28', name: 'Estintore, torcia e triangolo/giubbotti', qty: '1 set', checked: false },
-            { id: 'i29', name: 'Contenitore rifiuti sanitari / assorbenti', qty: '1', checked: false }
+            { id: 'i18', name: 'Centraline, climatizzatore e filtro ispezione', qty: '1', checked: false }
           ]
         }
       ]
@@ -931,7 +849,6 @@
     let isEditMode = false;
     let selectedBoxId = null;
 
-    // Stato Quiz
     let quizActive = false;
     let quizScore = 0;
     let quizTargetBoxId = null;
@@ -940,17 +857,13 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    // --- SCENA THREE.JS (VW CRAFTER) ---
+    // --- SCENA THREE.JS ---
     const container = document.getElementById('canvas-container');
+    const modelStatusEl = document.getElementById('modelStatus');
     const scene = new THREE.Scene();
 
-    const camera = new THREE.PerspectiveCamera(
-      46,
-      container.clientWidth / container.clientHeight,
-      0.1,
-      100
-    );
-    camera.position.set(2.4, 2.25, -3.5);
+    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+    camera.position.set(2.35, 2.0, -3.45);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(container.clientWidth, container.clientHeight);
@@ -962,713 +875,201 @@
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
-    controls.target.set(0, 1.15, 0.1);
-    controls.minDistance = 1.2;
+    controls.target.set(0, 1.15, 0.15);
+    controls.minDistance = 1.1;
     controls.maxDistance = 8.5;
     controls.maxPolarAngle = Math.PI * 0.49;
 
-    // Luci
-    const ambientLight = new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 1.1);
-    scene.add(ambientLight);
+    scene.add(new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 1.15));
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.6);
-    dirLight.position.set(4, 7, -4);
-    dirLight.castShadow = true;
-    dirLight.shadow.mapSize.set(1024, 1024);
-    scene.add(dirLight);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
+    keyLight.position.set(4, 7, -4);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.6);
-    fillLight.position.set(-4, 3, 4);
-    scene.add(fillLight);
+    const interiorLight = new THREE.PointLight(0xe0f2fe, 1.2, 6);
+    interiorLight.position.set(0, 2.05, 0.25);
+    scene.add(interiorLight);
 
-    // Pavimento / griglia
-    const gridHelper = new THREE.GridHelper(12, 24, 0x334155, 0x1e293b);
-    gridHelper.position.y = 0;
-    scene.add(gridHelper);
+    const grid = new THREE.GridHelper(12, 24, 0x334155, 0x1e293b);
+    scene.add(grid);
 
-    // Gruppo VW Crafter
-    const vanGroup = new THREE.Group();
-    scene.add(vanGroup);
+    // Gruppo principale Crafter (procedurale o .glb)
+    const crafterRoot = new THREE.Group();
+    scene.add(crafterRoot);
 
-    const shellMaterials = [];
-    function registerShellMat(mat, baseOpacity = 0.24) {
+    const proceduralGroup = new THREE.Group();
+    crafterRoot.add(proceduralGroup);
+
+    const customGlbGroup = new THREE.Group();
+    crafterRoot.add(customGlbGroup);
+
+    const shellMats = [];
+    function regShell(mat, opacity) {
       mat.transparent = true;
-      mat.opacity = baseOpacity;
+      mat.opacity = opacity;
       mat.depthWrite = false;
-      mat.userData.baseOpacity = baseOpacity;
-      shellMaterials.push(mat);
+      mat.userData.baseOpacity = opacity;
+      shellMats.push(mat);
       return mat;
     }
 
-    const whiteBodyMat = registerShellMat(
-      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35, metalness: 0.08 }),
-      0.22
-    );
-    const orangeStripeMat = registerShellMat(
-      new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4, metalness: 0.1 }),
-      0.42
-    );
-    const glassMat = registerShellMat(
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15, metalness: 0.2 }),
-      0.18
-    );
+    const bodyWhiteMat = regShell(new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 }), 0.22);
+    const orangeBandMat = regShell(new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4 }), 0.44);
+    const glassMat = regShell(new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15 }), 0.18);
 
-    const floorMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
-    const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+    const floorFiberglassMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
+    const cabinetWhiteMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5, metalness: 0.05 });
+    const seatDarkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75 });
+    const railYellowMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.35, metalness: 0.3 });
     const tireMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
-    const rimMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.3, metalness: 0.7 });
-    const sirenBlueMat = new THREE.MeshStandardMaterial({
+    const rimMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.3, metalness: 0.75 });
+    const blueBeaconMat = new THREE.MeshStandardMaterial({
       color: 0x2563eb,
       emissive: 0x1d4ed8,
-      emissiveIntensity: 0.45,
-      roughness: 0.2
+      emissiveIntensity: 0.5
     });
 
-    // Pianale interno
-    const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.08, 3.85), floorMat);
-    floorMesh.position.set(0, 0.42, 0.15);
-    floorMesh.receiveShadow = true;
-    vanGroup.add(floorMesh);
+    function buildProceduralCrafter() {
+      proceduralGroup.clear();
 
-    // Pareti esterne Crafter (z negativo = anteriore / cabina, z positivo = posteriore)
-    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.78, 3.75), whiteBodyMat);
-    leftWall.position.set(-1.02, 1.32, 0.15);
-    vanGroup.add(leftWall);
+      // Dimensioni ispirate a VW Crafter passo lungo (5.99m x 2.04m, vano ~3.15m x 1.74m)
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.08, 3.16), floorFiberglassMat);
+      floor.position.set(0, 0.44, 0.22);
+      floor.receiveShadow = true;
+      proceduralGroup.add(floor);
 
-    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.78, 3.75), whiteBodyMat);
-    rightWall.position.set(1.02, 1.32, 0.15);
-    vanGroup.add(rightWall);
+      // Paratia anteriore con passaggio cabina
+      const bulkheadL = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.78, 0.08), cabinetWhiteMat);
+      bulkheadL.position.set(-0.60, 1.33, -1.34);
+      proceduralGroup.add(bulkheadL);
 
-    const roofMesh = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.08, 3.78), whiteBodyMat);
-    roofMesh.position.set(0, 2.22, 0.15);
-    vanGroup.add(roofMesh);
+      const bulkheadR = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.78, 0.08), cabinetWhiteMat);
+      bulkheadR.position.set(0.60, 1.33, -1.34);
+      proceduralGroup.add(bulkheadR);
 
-    // Fascia arancione laterale classica ambulanza italiana
-    const stripeL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.18, 3.76), orangeStripeMat);
-    stripeL.position.set(-1.02, 1.56, 0.15);
-    vanGroup.add(stripeL);
+      // Poltrona rotante in testa barella (lato SX vicino paratia)
+      const seatBase = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.20, 0.38, 16), seatDarkMat);
+      seatBase.position.set(-0.56, 0.67, -1.02);
+      proceduralGroup.add(seatBase);
 
-    const stripeR = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.18, 3.76), orangeStripeMat);
-    stripeR.position.set(1.02, 1.56, 0.15);
-    vanGroup.add(stripeR);
+      const seatCushion = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.10, 0.42), seatDarkMat);
+      seatCushion.position.set(-0.56, 0.88, -1.02);
+      proceduralGroup.add(seatCushion);
 
-    // Cabina anteriore VW Crafter (muso verso -Z)
-    const hoodMesh = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.92, 0.95), whiteBodyMat);
-    hoodMesh.position.set(0, 0.88, -2.15);
-    vanGroup.add(hoodMesh);
+      const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.52, 0.10), seatDarkMat);
+      seatBack.position.set(-0.56, 1.16, -0.84);
+      proceduralGroup.add(seatBack);
 
-    const cabRoofMesh = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.65, 1.05), whiteBodyMat);
-    cabRoofMesh.position.set(0, 1.62, -1.65);
-    vanGroup.add(cabRoofMesh);
+      // Panca/ripiano laterale sinistro e struttura arredi fissi
+      const benchSX = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 1.85), cabinetWhiteMat);
+      benchSX.position.set(-0.65, 0.68, -0.15);
+      proceduralGroup.add(benchSX);
 
-    const windshieldMesh = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.56, 0.06), glassMat);
-    windshieldMesh.position.set(0, 1.56, -2.14);
-    windshieldMesh.rotation.x = 0.25;
-    vanGroup.add(windshieldMesh);
+      const cabinetDX = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.88, 1.45), cabinetWhiteMat);
+      cabinetDX.position.set(0.68, 0.92, 0.12);
+      proceduralGroup.add(cabinetDX);
 
-    // Lampeggianti blu sul tetto
-    [-0.65, 0.65].forEach((xPos) => {
-      const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.14, 16), sirenBlueMat);
-      beacon.position.set(xPos, 2.31, -1.85);
-      vanGroup.add(beacon);
-    });
+      // Mancorrente giallo a soffitto
+      const ceilingRail = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 2.55, 12), railYellowMat);
+      ceilingRail.rotation.x = Math.PI / 2;
+      ceilingRail.position.set(0, 2.08, 0.18);
+      proceduralGroup.add(ceilingRail);
 
-    // Ruote VW Crafter
-    const wheelPositions = [
-      [-1.02, 0.38, -1.85],
-      [1.02, 0.38, -1.85],
-      [-1.02, 0.38, 1.25],
-      [1.02, 0.38, 1.25]
-    ];
-    wheelPositions.forEach(([wx, wy, wz]) => {
-      const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.26, 24), tireMat);
-      tire.rotation.z = Math.PI / 2;
-      tire.position.set(wx, wy, wz);
-      tire.castShadow = true;
-      vanGroup.add(tire);
+      // Scocca esterna semitrasparente
+      const wallL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.82, 3.35), bodyWhiteMat);
+      wallL.position.set(-1.02, 1.35, 0.12);
+      proceduralGroup.add(wallL);
 
-      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.27, 16), rimMat);
-      rim.rotation.z = Math.PI / 2;
-      rim.position.set(wx, wy, wz);
-      vanGroup.add(rim);
-    });
+      const wallR = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.82, 3.35), bodyWhiteMat);
+      wallR.position.set(1.02, 1.35, 0.12);
+      proceduralGroup.add(wallR);
+
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.08, 3.38), bodyWhiteMat);
+      roof.position.set(0, 2.26, 0.12);
+      proceduralGroup.add(roof);
+
+      const bandL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.18, 3.36), orangeBandMat);
+      bandL.position.set(-1.02, 1.58, 0.12);
+      proceduralGroup.add(bandL);
+
+      const bandR = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.18, 3.36), orangeBandMat);
+      bandR.position.set(1.02, 1.58, 0.12);
+      proceduralGroup.add(bandR);
+
+      // Cabina anteriore (-Z)
+      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.92, 0.98), bodyWhiteMat);
+      hood.position.set(0, 0.88, -2.02);
+      proceduralGroup.add(hood);
+
+      const cabTop = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.64, 1.02), bodyWhiteMat);
+      cabTop.position.set(0, 1.62, -1.58);
+      proceduralGroup.add(cabTop);
+
+      const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.56, 0.06), glassMat);
+      windshield.position.set(0, 1.56, -2.05);
+      windshield.rotation.x = 0.25;
+      proceduralGroup.add(windshield);
+
+      [-0.65, 0.65].forEach((x) => {
+        const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.14, 16), blueBeaconMat);
+        beacon.position.set(x, 2.34, -1.78);
+        proceduralGroup.add(beacon);
+      });
+
+      // Ruote
+      [[-1.02, 0.38, -1.75], [1.02, 0.38, -1.75], [-1.02, 0.38, 1.25], [1.02, 0.38, 1.25]].forEach(([wx, wy, wz]) => {
+        const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.26, 24), tireMat);
+        tire.rotation.z = Math.PI / 2;
+        tire.position.set(wx, wy, wz);
+        proceduralGroup.add(tire);
+
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.27, 16), rimMat);
+        rim.rotation.z = Math.PI / 2;
+        rim.position.set(wx, wy, wz);
+        proceduralGroup.add(rim);
+      });
+    }
 
     // --- BOX INTERATTIVI ---
-    const boxMeshesMap = new Map(); // id -> { group, doorPivot, bodyMesh, doorMesh, data }
-    const interactiveTargets = [];
+    const boxEntries = new Map();
+    const clickTargets = [];
 
-    function buildBox3D(boxData) {
-      const catInfo = CATEGORIES[boxData.category] || CATEGORIES.custom;
-      const [w, h, d] = boxData.size;
-
-      const group = new THREE.Group();
-      group.position.set(boxData.pos[0], boxData.pos[1], boxData.pos[2]);
-
-      const bodyMat = new THREE.MeshStandardMaterial({
-        color: catInfo.hex,
-        roughness: 0.4,
-        metalness: 0.12,
-        transparent: true,
-        opacity: 0.78
-      });
-
-      const bodyMesh = new THREE.Mesh(new THREE.BoxGeometry(w, h * 0.72, d), bodyMat);
-      bodyMesh.position.y = -h * 0.14;
-      bodyMesh.castShadow = true;
-      bodyMesh.receiveShadow = true;
-      bodyMesh.userData.boxId = boxData.id;
-      group.add(bodyMesh);
-
-      // Bordo evidenziato
-      const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d));
-      const lineMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 });
-      const wireframe = new THREE.LineSegments(edges, lineMat);
-      group.add(wireframe);
-
-      // Anta / sportello apribile con pivot
-      const doorPivot = new THREE.Group();
-      doorPivot.position.set(0, h * 0.22, 0);
-
-      const doorMat = new THREE.MeshStandardMaterial({
-        color: catInfo.hex,
-        emissive: catInfo.hex,
-        emissiveIntensity: 0.15,
-        roughness: 0.3,
-        metalness: 0.2,
-        transparent: true,
-        opacity: 0.92
-      });
-
-      const doorMesh = new THREE.Mesh(new THREE.BoxGeometry(w * 0.98, h * 0.26, d * 0.98), doorMat);
-      doorMesh.position.y = h * 0.13;
-      doorMesh.userData.boxId = boxData.id;
-      doorPivot.add(doorMesh);
-      group.add(doorPivot);
-
-      vanGroup.add(group);
-      interactiveTargets.push(bodyMesh, doorMesh);
-
-      boxMeshesMap.set(boxData.id, {
-        group,
-        doorPivot,
-        bodyMesh,
-        doorMesh,
-        wireframe,
-        targetOpenAngle: 0,
-        currentOpenAngle: 0
-      });
-    }
-
-    function rebuildAllBoxes() {
-      for (const entry of boxMeshesMap.values()) {
-        vanGroup.remove(entry.group);
+    function rebuildProceduralBoxes() {
+      for (const entry of boxEntries.values()) {
+        proceduralGroup.remove(entry.group);
       }
-      boxMeshesMap.clear();
-      interactiveTargets.length = 0;
+      boxEntries.clear();
+      clickTargets.length = 0;
 
-      state.boxes.forEach(buildBox3D);
-      update3DHighlights();
-    }
-
-    function update3DHighlights() {
       state.boxes.forEach((b) => {
-        const entry = boxMeshesMap.get(b.id);
-        if (!entry) return;
         const cat = CATEGORIES[b.category] || CATEGORIES.custom;
-        const isSelected = b.id === selectedBoxId;
+        const [w, h, d] = b.size;
 
-        entry.bodyMesh.material.color.setHex(cat.hex);
-        entry.doorMesh.material.color.setHex(cat.hex);
-        entry.doorMesh.material.emissive.setHex(cat.hex);
-        entry.doorMesh.material.emissiveIntensity = isSelected ? 0.65 : 0.15;
-        entry.targetOpenAngle = isSelected ? -1.15 : 0;
-        entry.wireframe.material.opacity = isSelected ? 1.0 : 0.45;
-      });
-    }
+        const group = new THREE.Group();
+        group.position.set(...b.pos);
 
-    function setShellTransparency(mode) {
-      // In vista esterno aumentiamo leggermente l'opacità della carrozzeria
-      const factor = mode === 'exterior' ? 2.1 : 1.0;
-      shellMaterials.forEach((mat) => {
-        mat.opacity = Math.min(0.85, mat.userData.baseOpacity * factor);
-      });
-    }
-
-    // Presets telecamera
-    const CAM_VIEWS = {
-      interior: { pos: [2.25, 2.05, -2.85], target: [0, 1.2, 0.2] },
-      left:     { pos: [1.45, 1.55, 0.05],  target: [-0.9, 1.35, 0.05] },
-      right:    { pos: [-1.45, 1.55, 0.05], target: [0.9, 1.35, 0.05] },
-      rear:     { pos: [0.0, 1.65, 3.85],   target: [0.0, 1.2, 1.1] },
-      exterior: { pos: [3.6, 2.4, -3.9],    target: [0, 1.1, -0.2] }
-    };
-
-    let targetCamPos = null;
-    let targetControlsLook = null;
-
-    document.querySelectorAll('.cam-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        const viewKey = btn.dataset.view;
-        const preset = CAM_VIEWS[viewKey];
-        if (preset) {
-          targetCamPos = new THREE.Vector3(...preset.pos);
-          targetControlsLook = new THREE.Vector3(...preset.target);
-          setShellTransparency(viewKey);
-        }
-      });
-    });
-
-    // --- RAYCASTING HOVER & CLICK ---
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
-    const tooltip = document.getElementById('hoverTooltip');
-    let pointerDownPos = { x: 0, y: 0 };
-
-    function getHitBoxId(clientX, clientY) {
-      const rect = renderer.domElement.getBoundingClientRect();
-      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(interactiveTargets, false);
-      if (hits.length > 0) {
-        return hits[0].object.userData.boxId || null;
-      }
-      return null;
-    }
-
-    renderer.domElement.addEventListener('pointermove', (e) => {
-      const hitId = getHitBoxId(e.clientX, e.clientY);
-      if (hitId) {
-        const box = state.boxes.find((b) => b.id === hitId);
-        if (box) {
-          renderer.domElement.style.cursor = 'pointer';
-          tooltip.style.display = 'block';
-          tooltip.style.left = `${e.clientX}px`;
-          tooltip.style.top = `${e.clientY}px`;
-          tooltip.innerHTML = `${box.name}<span>${box.zone} • ${box.items.length} presidi</span>`;
-          return;
-        }
-      }
-      renderer.domElement.style.cursor = 'grab';
-      tooltip.style.display = 'none';
-    });
-
-    renderer.domElement.addEventListener('pointerdown', (e) => {
-      pointerDownPos = { x: e.clientX, y: e.clientY };
-    });
-
-    renderer.domElement.addEventListener('pointerup', (e) => {
-      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-      if (dist > 6) return; // Era una rotazione della camera, non un click
-
-      const hitId = getHitBoxId(e.clientX, e.clientY);
-      if (!hitId) return;
-
-      if (quizActive) {
-        handleQuizAnswer(hitId);
-        return;
-      }
-
-      openBoxDrawer(hitId);
-    });
-
-    // --- DRAWER & MODIFICA ---
-    const drawer = document.getElementById('drawer');
-    const drawerTitle = document.getElementById('drawerTitle');
-    const drawerZone = document.getElementById('drawerZone');
-    const drawerCatDot = document.getElementById('drawerCatDot');
-    const drawerCatLabel = document.getElementById('drawerCatLabel');
-    const drawerBody = document.getElementById('drawerBody');
-    const drawerCount = document.getElementById('drawerCount');
-
-    function openBoxDrawer(boxId) {
-      selectedBoxId = boxId;
-      update3DHighlights();
-      renderDrawer();
-      drawer.classList.add('open');
-    }
-
-    function closeDrawer() {
-      selectedBoxId = null;
-      update3DHighlights();
-      drawer.classList.remove('open');
-    }
-
-    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
-
-    function renderDrawer() {
-      const box = state.boxes.find((b) => b.id === selectedBoxId);
-      if (!box) return;
-
-      const cat = CATEGORIES[box.category] || CATEGORIES.custom;
-      drawerCatDot.style.background = cat.color;
-      drawerCatLabel.textContent = cat.label;
-      drawerTitle.textContent = box.name;
-      drawerZone.textContent = box.zone;
-      drawerCount.textContent = `${box.items.length} ${box.items.length === 1 ? 'oggetto' : 'oggetti'}`;
-
-      drawerBody.innerHTML = '';
-
-      if (isEditMode) {
-        const metaBox = document.createElement('div');
-        metaBox.className = 'edit-box-meta';
-        metaBox.innerHTML = `
-          <div>
-            <label class="field-label">Nome scomparto / box</label>
-            <input id="editBoxName" class="input" type="text" value="${escapeHtml(box.name)}" />
-          </div>
-          <div>
-            <label class="field-label">Categoria (codice colore 3D)</label>
-            <select id="editBoxCat" class="select">
-              ${Object.entries(CATEGORIES).map(([k, v]) =>
-                `<option value="${k}" ${box.category === k ? 'selected' : ''}>${v.label}</option>`
-              ).join('')}
-            </select>
-          </div>
-        `;
-        drawerBody.appendChild(metaBox);
-
-        metaBox.querySelector('#editBoxName').addEventListener('input', (e) => {
-          box.name = e.target.value;
-          drawerTitle.textContent = box.name;
-          saveState();
+        const bodyMat = new THREE.MeshStandardMaterial({
+          color: cat.hex,
+          roughness: 0.38,
+          metalness: 0.12,
+          transparent: true,
+          opacity: 0.78
         });
 
-        metaBox.querySelector('#editBoxCat').addEventListener('change', (e) => {
-          box.category = e.target.value;
-          const nextCat = CATEGORIES[box.category] || CATEGORIES.custom;
-          drawerCatDot.style.background = nextCat.color;
-          drawerCatLabel.textContent = nextCat.label;
-          update3DHighlights();
-          saveState();
-        });
-      }
+        const bodyMesh = new THREE.Mesh(new THREE.BoxGeometry(w, h * 0.74, d), bodyMat);
+        bodyMesh.position.y = -h * 0.13;
+        bodyMesh.userData.boxId = b.id;
+        group.add(bodyMesh);
 
-      if (box.items.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'empty-state';
-        empty.textContent = isEditMode
-          ? 'Questo scomparto è vuoto. Aggiungi un presidio qui sotto.'
-          : 'Nessun presidio registrato in questo scomparto. Attiva "Modifica" per aggiungerne.';
-        drawerBody.appendChild(empty);
-      } else {
-        box.items.forEach((item) => {
-          const row = document.createElement('div');
-          row.className = `item-row ${item.checked ? 'checked' : ''}`;
+        const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d));
+        const wireMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 });
+        const wire = new THREE.LineSegments(edges, wireMat);
+        group.add(wire);
 
-          const cb = document.createElement('input');
-          cb.type = 'checkbox';
-          cb.className = 'item-check';
-          cb.checked = !!item.checked;
-          cb.addEventListener('change', () => {
-            item.checked = cb.checked;
-            row.classList.toggle('checked', item.checked);
-            saveState();
-          });
+        const doorPivot = new THREE.Group();
+        doorPivot.position.set(0, h * 0.24, 0);
 
-          const info = document.createElement('div');
-          info.className = 'item-info';
-          info.innerHTML = `
-            <div class="item-name">${escapeHtml(item.name)}</div>
-            ${item.qty ? `<div class="item-qty">Quantità: ${escapeHtml(item.qty)}</div>` : ''}
-          `;
-
-          row.append(cb, info);
-
-          if (isEditMode) {
-            const delBtn = document.createElement('button');
-            delBtn.className = 'icon-btn';
-            delBtn.title = 'Elimina presidio';
-            delBtn.textContent = '🗑️';
-            delBtn.addEventListener('click', () => {
-              box.items = box.items.filter((i) => i.id !== item.id);
-              saveState();
-              renderDrawer();
-            });
-            row.appendChild(delBtn);
-          }
-
-          drawerBody.appendChild(row);
-        });
-      }
-
-      if (isEditMode) {
-        const form = document.createElement('form');
-        form.className = 'add-item-form';
-        form.innerHTML = `
-          <input id="newItemName" class="input" type="text" placeholder="Nuovo presidio..." required style="flex:2;" />
-          <input id="newItemQty" class="input" type="text" placeholder="Qtà" style="flex:0.7;" />
-          <button type="submit" class="btn primary">+</button>
-        `;
-        form.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const nameInput = form.querySelector('#newItemName');
-          const qtyInput = form.querySelector('#newItemQty');
-          const nameVal = nameInput.value.trim();
-          if (!nameVal) return;
-
-          box.items.push({
-            id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            name: nameVal,
-            qty: qtyInput.value.trim() || '1',
-            checked: false
-          });
-          saveState();
-          renderDrawer();
-          drawerBody.scrollTop = drawerBody.scrollHeight;
-        });
-        drawerBody.appendChild(form);
-      }
-    }
-
-    document.getElementById('resetChecksBtn').addEventListener('click', () => {
-      const box = state.boxes.find((b) => b.id === selectedBoxId);
-      if (!box) return;
-      box.items.forEach((i) => (i.checked = false));
-      saveState();
-      renderDrawer();
-    });
-
-    const editModeBtn = document.getElementById('editModeBtn');
-    editModeBtn.addEventListener('click', () => {
-      isEditMode = !isEditMode;
-      editModeBtn.classList.toggle('active', isEditMode);
-      if (selectedBoxId) renderDrawer();
-    });
-
-    // --- RICERCA GLOBALE ---
-    const searchInput = document.getElementById('searchInput');
-    const searchClear = document.getElementById('searchClear');
-    const searchResults = document.getElementById('searchResults');
-
-    searchInput.addEventListener('input', () => {
-      const q = searchInput.value.trim().toLowerCase();
-      searchClear.style.display = q ? 'block' : 'none';
-      if (!q) {
-        searchResults.style.display = 'none';
-        return;
-      }
-
-      const matches = [];
-      state.boxes.forEach((box) => {
-        box.items.forEach((item) => {
-          if (item.name.toLowerCase().includes(q) || box.name.toLowerCase().includes(q)) {
-            matches.push({ box, item });
-          }
-        });
-      });
-
-      if (matches.length === 0) {
-        searchResults.innerHTML = `<div class="search-item"><span class="search-item-meta">Nessun risultato per "${escapeHtml(q)}"</span></div>`;
-      } else {
-        searchResults.innerHTML = matches.slice(0, 12).map(({ box, item }) => {
-          const cat = CATEGORIES[box.category] || CATEGORIES.custom;
-          return `
-            <div class="search-item" data-box-id="${box.id}">
-              <div>
-                <div class="search-item-title">${escapeHtml(item.name)}</div>
-                <div class="search-item-meta">📦 ${escapeHtml(box.name)} • ${escapeHtml(box.zone)}</div>
-              </div>
-              <span class="cat-dot" style="background:${cat.color}"></span>
-            </div>
-          `;
-        }).join('');
-
-        searchResults.querySelectorAll('.search-item').forEach((el) => {
-          el.addEventListener('click', () => {
-            const targetId = el.dataset.boxId;
-            searchResults.style.display = 'none';
-            openBoxDrawer(targetId);
-          });
-        });
-      }
-      searchResults.style.display = 'block';
-    });
-
-    searchClear.addEventListener('click', () => {
-      searchInput.value = '';
-      searchClear.style.display = 'none';
-      searchResults.style.display = 'none';
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('.search-box')) {
-        searchResults.style.display = 'none';
-      }
-    });
-
-    // --- MODALITÀ QUIZ ---
-    const quizBtn = document.getElementById('quizBtn');
-    const quizBanner = document.getElementById('quizBanner');
-    const quizPrompt = document.getElementById('quizPrompt');
-    const quizScoreEl = document.getElementById('quizScore');
-
-    function startQuiz() {
-      const candidates = [];
-      state.boxes.forEach((box) => {
-        box.items.forEach((item) => candidates.push({ boxId: box.id, itemName: item.name }));
-      });
-
-      if (candidates.length === 0) {
-        alert('Aggiungi almeno un presidio nei box per avviare il quiz!');
-        return;
-      }
-
-      quizActive = true;
-      quizScore = 0;
-      quizScoreEl.textContent = '0';
-      quizBtn.classList.add('active');
-      quizBanner.classList.add('active');
-      closeDrawer();
-      nextQuizQuestion(candidates);
-    }
-
-    function nextQuizQuestion(candidates) {
-      const pick = candidates[Math.floor(Math.random() * candidates.length)];
-      quizTargetBoxId = pick.boxId;
-      quizPrompt.textContent = `Dov'è riposto: "${pick.itemName}"?`;
-    }
-
-    function handleQuizAnswer(clickedBoxId) {
-      const candidates = [];
-      state.boxes.forEach((box) => {
-        box.items.forEach((item) => candidates.push({ boxId: box.id, itemName: item.name }));
-      });
-
-      if (clickedBoxId === quizTargetBoxId) {
-        quizScore += 1;
-        quizScoreEl.textContent = String(quizScore);
-        selectedBoxId = clickedBoxId;
-        update3DHighlights();
-        nextQuizQuestion(candidates);
-      } else {
-        const rightBox = state.boxes.find((b) => b.id === quizTargetBoxId);
-        quizPrompt.textContent = `Non proprio! Sta in: "${rightBox ? rightBox.name : ''}" — Prossimo: "${candidates[0].itemName}"?`;
-        nextQuizQuestion(candidates);
-      }
-    }
-
-    function stopQuiz() {
-      quizActive = false;
-      quizTargetBoxId = null;
-      quizBtn.classList.remove('active');
-      quizBanner.classList.remove('active');
-    }
-
-    quizBtn.addEventListener('click', () => (quizActive ? stopQuiz() : startQuiz()));
-    document.getElementById('quizStopBtn').addEventListener('click', stopQuiz);
-
-    // --- IMPOSTAZIONI & EXPORT/IMPORT ---
-    const settingsModal = document.getElementById('settingsModal');
-    document.getElementById('settingsBtn').addEventListener('click', () => settingsModal.classList.add('open'));
-    document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
-    settingsModal.addEventListener('click', (e) => {
-      if (e.target === settingsModal) settingsModal.classList.remove('open');
-    });
-
-    document.getElementById('clearAllItemsBtn').addEventListener('click', () => {
-      if (!confirm('Vuoi svuotare tutti gli oggetti lasciando la struttura 3D dei box vuota?')) return;
-      state.boxes.forEach((b) => (b.items = []));
-      saveState();
-      if (selectedBoxId) renderDrawer();
-      settingsModal.classList.remove('open');
-    });
-
-    document.getElementById('restoreDefaultBtn').addEventListener('click', () => {
-      if (!confirm('Ripristinare la configurazione MSB predefinita?')) return;
-      state = structuredClone(DEFAULT_DATA);
-      saveState();
-      rebuildAllBoxes();
-      if (selectedBoxId) renderDrawer();
-      settingsModal.classList.remove('open');
-    });
-
-    document.getElementById('exportJsonBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'ambucheck-crafter-config.json';
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById('importJsonInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const imported = JSON.parse(reader.result);
-          if (!imported || !Array.isArray(imported.boxes)) throw new Error('Formato non valido');
-          state = imported;
-          saveState();
-          rebuildAllBoxes();
-          closeDrawer();
-          settingsModal.classList.remove('open');
-        } catch (err) {
-          alert('File JSON non valido.');
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    });
-
-    // Legenda collassabile
-    const legendToggle = document.getElementById('legendToggle');
-    const legendList = document.getElementById('legendList');
-    const legendArrow = document.getElementById('legendArrow');
-    let legendOpen = true;
-    legendToggle.addEventListener('click', () => {
-      legendOpen = !legendOpen;
-      legendList.style.display = legendOpen ? 'flex' : 'none';
-      legendArrow.textContent = legendOpen ? '▾' : '▸';
-    });
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    // Resize responsive
-    window.addEventListener('resize', () => {
-      camera.aspect = container.clientWidth / container.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
-    });
-
-    // Avvio
-    rebuildAllBoxes();
-
-    function animate() {
-      requestAnimationFrame(animate);
-
-      // Animazione apertura sportelli/coperchi
-      for (const entry of boxMeshesMap.values()) {
-        entry.currentOpenAngle += (entry.targetOpenAngle - entry.currentOpenAngle) * 0.14;
-        entry.doorPivot.rotation.z = entry.currentOpenAngle;
-      }
-
-      // Transizione fluida telecamera
-      if (targetCamPos && targetControlsLook) {
-        camera.position.lerp(targetCamPos, 0.08);
-        controls.target.lerp(targetControlsLook, 0.08);
-        if (camera.position.distanceTo(targetCamPos) < 0.02) {
-          targetCamPos = null;
-          targetControlsLook = null;
-        }
-      }
-
-      controls.update();
-      renderer.render(scene, camera);
-    }
-
-    animate();
-  </script>
-</body>
-</html>
+        const doorMat = new THREE.MeshStandardMaterial({
+          color: cat
