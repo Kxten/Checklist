@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AmbuCheck - Mappa Vano Sanitario</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Animazione evidenziazione box trovato dalla ricerca */
+    @keyframes pulse-highlight {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7);
+      }
+      50% {
+        transform: scale(1.03);
+        box-shadow: 0 0 0 10px rgba(220, 38, 38, 0);
+      }
+    }
+    .box-highlighted {
+      animation: pulse-highlight 1.2s ease-in-out 3;
+      border-color: #DC2626 !important;
+      ring: 4px solid #DC2626;
+    }
+    /* Nascondi scrollbar orizzontale sui tab mantendo lo scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- HEADER & BARRA DI RICERCA GLOBALE -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-4xl mx-auto px-3 pt-3 pb-2.5">
+      <!-- Top Row: Logo & Azioni Rapide -->
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <i data-lucide="ambulance" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 id="header-vehicle-name" class="font-extrabold text-lg leading-tight text-slate-900 tracking-tight">AmbuCheck</h1>
+              <span id="mode-badge" class="hidden text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">Modifica</span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium">Mappa Interattiva Vano Sanitario</p>
+          </div>
+        </div>
+
+        <!-- Selettore Modalità Principale (Mappa / Quiz / Impostazioni) -->
+        <div class="flex items-center gap-1.5">
+          <button id="btn-toggle-edit" onclick="toggleEditMode()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:scale-95 transition">
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Modifica</span>
+          </button>
+          <button id="btn-toggle-quiz" onclick="toggleQuizMode()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-blue-700 text-white hover:bg-blue-800 active:scale-95 transition shadow-sm">
+            <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+            <span>Quiz</span>
+          </button>
+          <button onclick="openSettingsModal()" aria-label="Gestione Dati e Backup" class="p-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:scale-95 transition">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra di Ricerca Globale -->
+      <div class="relative">
+        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </div>
+        <input
+          type="text"
+          id="global-search-input"
+          oninput="handleSearch(this.value)"
+          placeholder="Cerca presidio (es. saturimetro, garze, collarino)..."
+          class="w-full pl-10 pr-10 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition"
+        />
+        <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
+          <i data-lucide="x-circle" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Dropdown Risultati Ricerca in Tempo Reale -->
+        <div id="search-results-dropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white rounded-2xl shadow-xl border border-slate-200 max-h-80 overflow-y-auto z-40 divide-y divide-slate-100">
+          <!-- Popolato via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- BARRA QUIZ (Visibile solo in modalità Quiz) -->
+    <div id="quiz-banner" class="hidden bg-blue-900 text-white px-4 py-3 border-t border-blue-800">
+      <div class="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="p-2 bg-blue-800 rounded-xl shrink-0">
+            <i data-lucide="help-circle" class="w-5 h-5 text-blue-200"></i>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider font-bold text-blue-300">Dove si trova questo presidio?</div>
+            <div id="quiz-question-item" class="text-base sm:text-lg font-extrabold text-white leading-snug">--</div>
+            <div id="quiz-feedback-msg" class="text-xs font-semibold mt-0.5 text-blue-200">Seleziona la zona e clicca sul box corretto!</div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-blue-800">
+          <div class="text-xs font-bold bg-blue-950 px-3 py-1.5 rounded-xl border border-blue-700">
+            Punti: <span id="quiz-score" class="text-emerald-400">0</span> / <span id="quiz-total">0</span>
+          </div>
+          <button onclick="nextQuizQuestion()" class="px-3 py-1.5 rounded-xl bg-white text-blue-900 font-bold text-xs hover:bg-blue-50 active:scale-95 transition">
+            Salta / Prossimo
+          </button>
+          <button onclick="toggleQuizMode()" class="px-2.5 py-1.5 rounded-xl bg-blue-800 text-blue-200 font-semibold text-xs hover:bg-blue-700">
+            Esci
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SELETTORE ZONE DELL'AMBULANZA (TABS) -->
+    <nav class="max-w-4xl mx-auto px-3 pb-2.5 pt-1 flex gap-2 overflow-x-auto no-scrollbar" aria-label="Zone dell'ambulanza">
+      <button onclick="selectZone('parete_sx')" id="tab-parete_sx" class="zone-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+        <i data-lucide="panel-left" class="w-4 h-4"></i>
+        <span>Parete Sinistra</span>
+      </button>
+      <button onclick="selectZone('parete_dx')" id="tab-parete_dx" class="zone-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+        <i data-lucide="panel-right" class="w-4 h-4"></i>
+        <span>Parete Destra</span>
+      </button>
+      <button onclick="selectZone('zaini')" id="tab-zaini" class="zone-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+        <i data-lucide="briefcase-medical" class="w-4 h-4"></i>
+        <span>Zaini & Borsa Trauma</span>
+      </button>
+      <button onclick="selectZone('cabina_gavoni')" id="tab-cabina_gavoni" class="zone-tab shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+        <i data-lucide="box" class="w-4 h-4"></i>
+        <span>Cabina & Gavoni</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- CONTENUTO PRINCIPALE: SAGOMA SCHEMATICA INTERATTIVA -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 py-4 flex flex-col gap-4">
+
+    <!-- Intestazione Zona Corrente + Azione Aggiungi Box (in modalità modifica) -->
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <h2 id="current-zone-title" class="text-base sm:text-lg font-extrabold text-slate-900">Parete Sinistra (Pensili & Box)</h2>
+        <p id="current-zone-subtitle" class="text-xs text-slate-500">Tocca un vano o un cassetto per ispezionarne il contenuto</p>
+      </div>
+      <button id="btn-add-box" onclick="openBoxModal()" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-sm hover:bg-emerald-700 active:scale-95 transition shrink-0">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        <span>Nuovo Box</span>
+      </button>
+    </div>
+
+    <!-- CONTENITORE SAGOMA AMBULANZA (SVG DECORATIVO + GRIGLIA INTERATTIVA) -->
+    <section class="bg-white rounded-3xl border-2 border-slate-300 shadow-sm overflow-hidden flex flex-col">
+      <!-- Barra superiore sagoma (Tetto / Profilo veicolo) -->
+      <div id="vehicle-roof-banner" class="bg-slate-800 text-white px-4 py-2 flex items-center justify-between text-xs font-semibold">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>
+          <span id="schematic-label">SEZIONE INTERNA - LATO SINISTRO</span>
+        </div>
+        <span id="zone-box-counter" class="text-slate-300 text-[11px]">0 scomparti</span>
+      </div>
+
+      <!-- Sagoma visiva schematica dell'area (SVG contestuale per orientamento spaziale) -->
+      <div id="zone-svg-header" class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex items-center justify-center">
+        <!-- SVG dinamico generato da JS in base alla zona -->
+      </div>
+
+      <!-- Griglia Interattiva degli Scomparti / Box -->
+      <div class="p-3 sm:p-5 bg-slate-50/60">
+        <div id="boxes-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <!-- I box cliccabili vengono renderizzati qui via JS -->
+        </div>
+
+        <!-- Stato Vuoto della Zona -->
+        <div id="empty-zone-state" class="hidden py-12 px-4 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-slate-200 text-slate-500 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="package-open" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-sm font-bold text-slate-800">Nessun box configurato in questa zona</h3>
+          <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">Attiva la modalità <strong>Modifica</strong> in alto per aggiungere pensili, cassetti o tasche personalizzate.</p>
+          <button onclick="enableEditAndAddBox()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-sm hover:bg-blue-800 transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>Aggiungi primo scomparto</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra inferiore sagoma (Piano calpestio / Ruote decorative) -->
+      <div class="bg-slate-200/80 border-t border-slate-300 px-4 py-1.5 flex items-center justify-between text-[11px] font-medium text-slate-500">
+        <span>← Parte Anteriore (Cabina)</span>
+        <span>Parte Posteriore (Portellone) →</span>
+      </div>
+    </section>
+
+    <!-- Legenda Rapida Colori & Suggerimento -->
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600"></span> Rosso / Urgenza</span>
+        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Blu / Vie Aeree-O2</span>
+        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Verde / Medicazione</span>
+        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Giallo / Pediatrico</span>
+      </div>
+      <span id="total-items-badge" class="font-semibold text-slate-600">0 presidi totali</span>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE 1: DETTAGLIO BOX / LISTA PRESIDI CONTENUTI                     -->
+  <!-- ===================================================================== -->
+  <div id="box-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 duration-200">
+      <!-- Header Modale Box -->
+      <div id="modal-box-header" class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="modal-box-color-dot" class="w-4 h-10 rounded-full bg-blue-600 shrink-0"></div>
+          <div class="min-w-0">
+            <span id="modal-box-zone-label" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">Parete Sinistra</span>
+            <h3 id="modal-box-title" class="text-lg font-extrabold text-slate-900 truncate">Pensile 1</h3>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openEditCurrentBoxModal()" title="Modifica nome o colore box" class="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">
+            <i data-lucide="settings-2" class="w-4 h-4"></i>
+          </button>
+          <button onclick="closeBoxDetailModal()" aria-label="Chiudi" class="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Form Rapido Aggiungi Presidio dentro questo Box -->
+      <div class="px-5 py-3 bg-slate-100/80 border-b border-slate-200">
+        <form id="add-item-form" onsubmit="handleAddItem(event)" class="flex flex-col gap-2">
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="new-item-name"
+              required
+              placeholder="Aggiungi presidio (es. Saturimetro)..."
+              class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm font-medium focus:outline-none focus:border-blue-600"
+            />
+            <input
+              type="number"
+              id="new-item-qty"
+              min="1"
+              value="1"
+              title="Quantità"
+              class="w-16 px-2.5 py-2 rounded-xl bg-white border border-slate-300 text-sm font-bold text-center focus:outline-none focus:border-blue-600"
+            />
+          </div>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="new-item-note"
+              placeholder="Nota opzionale (es. misura adulto, scadenza, tasca interna)..."
+              class="flex-1 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-blue-600"
+            />
+            <button type="submit" class="px-4 py-1.5 rounded-xl bg-blue-700 text-white text-xs font-bold hover:bg-blue-800 active:scale-95 transition flex items-center gap-1 shrink-0">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Aggiungi</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Lista Presidi nel Box -->
+      <div id="modal-items-list" class="flex-1 overflow-y-auto p-4 divide-y divide-slate-100">
+        <!-- Popolato via JS -->
+      </div>
+
+      <!-- Footer Modale -->
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs text-slate-500">
+        <span id="modal-box-count">0 oggetti</span>
+        <button onclick="closeBoxDetailModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-white font-bold hover:bg-slate-900 transition">
+          Chiudi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE 2: AGGIUNGI / MODIFICA SCOMPARTO (BOX)                         -->
+  <!-- ===================================================================== -->
+  <div id="box-editor-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="box-editor-title" class="text-base font-extrabold text-slate-900">Nuovo Scomparto / Box</h3>
+        <button onclick="closeBoxEditorModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="box-editor-form" onsubmit="saveBoxEditor(event)" class="p-5 flex flex-col gap-4">
+        <input type="hidden" id="edit-box-id" />
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nome Box / Scomparto *</label>
+          <input
+            type="text"
+            id="edit-box-name"
+            required
+            placeholder="Es. Pensile 1, Cassetto A, Tasca Rossa..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:border-blue-600"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Etichetta / Posizione breve</label>
+          <input
+            type="text"
+            id="edit-box-subtitle"
+            placeholder="Es. In alto a sx, Sportello trasparente..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Larghezza sulla sagoma</label>
+            <select id="edit-box-span" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-medium">
+              <option value="1">Standard (1 colonna)</option>
+              <option value="2">Largo (2 colonne)</option>
+              <option value="4">Intera riga (4 colonne)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Colore Identificativo</label>
+            <select id="edit-box-color" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-medium">
+              <option value="slate">Grigio / Neutro</option>
+              <option value="red">Rosso (Circolo / Trauma)</option>
+              <option value="blue">Blu (Vie Aeree / O2)</option>
+              <option value="emerald">Verde (Medicazione)</option>
+              <option value="amber">Giallo (Pediatrico)</option>
+              <option value="purple">Viola (Farmaci / Diagnostica)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+          <button type="button" id="btn-delete-box" onclick="deleteBoxWithConfirm()" class="hidden px-3.5 py-2 rounded-xl bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100">
+            Elimina Box
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeBoxEditorModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">
+              Annulla
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold hover:bg-blue-800 shadow-sm">
+              Salva Box
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE 3: IMPOSTAZIONI, EXPORT/IMPORT JSON E RESET                    -->
+  <!-- ===================================================================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Configurazione Mezzo & Backup</h3>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 flex flex-col gap-4 max-h-[80vh] overflow-y-auto">
+        <!-- Nome Mezzo / Sigla Radio -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nome / Sigla Ambulanza</label>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="settings-vehicle-name"
+              placeholder="Es. AmbuCheck - Alfa 12"
+              class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-medium"
+            />
+            <button onclick="saveVehicleName()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-900">
+              Salva
+            </button>
+          </div>
+        </div>
+
+        <hr class="border-slate-200" />
+
+        <!-- Esporta / Importa JSON per GitHub o Condivisione -->
+        <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3.5">
+          <h4 class="text-xs font-extrabold text-blue-900 uppercase tracking-wide mb-1">Backup & Condivisione (JSON)</h4>
+          <p class="text-xs text-blue-800/80 mb-3">
+            Esporta la configurazione per salvarla su GitHub o inviarla ai volontari della tua associazione.
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportJSON()" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-blue-700 text-white text-xs font-bold hover:bg-blue-800 transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Esporta JSON</span>
+            </button>
+            <label class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white border border-blue-300 text-blue-800 text-xs font-bold hover:bg-blue-50 cursor-pointer transition">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span>Importa JSON</span>
+              <input type="file" id="import-json-input" accept=".json" onchange="importJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Azioni Reset / Template -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex flex-col gap-2">
+          <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Inizializzazione Rapida</h4>
+          <button onclick="clearAllToEmptySkeleton()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-red-300 text-red-600 text-xs font-bold hover:bg-red-50 transition">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>Svuota tutto (inizia da zero)</span>
+          </button>
+          <button onclick="restoreStarterTemplate()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-100 transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>Ripristina struttura base dimostrativa</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST / NOTIFICA NON INVASIVA (Sostituisce alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 w-11/12 max-w-sm"></div>
+
+  <!-- ===================================================================== -->
+  <!-- LOGICA APPLICATIVA JAVASCRIPT                                         -->
+  <!-- ===================================================================== -->
+  <script>
+    // Chiave per salvataggio automatico in localStorage
+    const STORAGE_KEY = 'ambucheck_data_v1';
+
+    // Definizione delle 4 macro-zone dell'ambulanza
+    const ZONES_META = {
+      parete_sx: {
+        id: 'parete_sx',
+        label: 'Parete Sinistra',
+        title: 'Parete Sinistra (Pensili & Box)',
+        subtitle: 'Pensili superiori, cassetti centrali e vani lato barella',
+        schematicLabel: 'SEZIONE INTERNA - PARETE SINISTRA',
+        svg: `
+          <svg viewBox="0 0 400 54" class="w-full max-w-md h-12 text-slate-400">
+            <rect x="10" y="6" width="380" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
+            <line x1="10" y1="24" x2="390" y2="24" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="105" y1="6" x2="105" y2="48" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="200" y1="6" x2="200" y2="48" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="295" y1="6" x2="295" y2="48" stroke="currentColor" stroke-width="1.5"/>
+            <text x="57" y="18" font-size="8" text-anchor="middle" fill="currentColor" font-weight="bold">PENSILE 1</text>
+            <text x="152" y="18" font-size="8" text-anchor="middle" fill="currentColor" font-weight="bold">PENSILE 2</text>
+            <text x="247" y="18" font-size="8" text-anchor="middle" fill="currentColor" font-weight="bold">PENSILE 3</text>
+            <text x="342" y="18" font-size="8" text-anchor="middle" fill="currentColor" font-weight="bold">PENSILE 4</text>
+            <text x="200" y="39" font-size="8" text-anchor="middle" fill="currentColor">CASSETTIERA & PIANO DI LAVORO</text>
+          </svg>
+        `
+      },
+      parete_dx: {
+        id: 'parete_dx',
+        label: 'Parete Destra',
+        title: 'Parete Destra (Elettromedicali & O2)',
+        subtitle: 'Impianto ossigeno, aspiratore, monitor/DAE e sedile tecnico',
+        schematicLabel: 'SEZIONE INTERNA - PARETE DESTRA',
+        svg: `
+          <svg viewBox="0 0 400 54" class="w-full max-w-md h-12 text-slate-400">
+            <rect x="10" y="6" width="380" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
+            <rect x="25" y="12" width="65" height="30" rx="4" fill="none" stroke="#2563EB" stroke-width="1.5"/>
+            <text x="57" y="30" font-size="8" text-anchor="middle" fill="#2563EB" font-weight="bold">VANO O2</text>
+            <rect x="105" y="12" width="120" height="30" rx="4" fill="none" stroke="#DC2626" stroke-width="1.5"/>
+            <text x="165" y="30" font-size="8" text-anchor="middle" fill="#DC2626" font-weight="bold">ELETTROMEDICALI / DAE</text>
+            <rect x="240" y="12" width="135" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <text x="307" y="30" font-size="8" text-anchor="middle" fill="currentColor" font-weight="bold">SEDILE & VANI LATERALI</text>
+          </svg>
+        `
+      },
+      zaini: {
+        id: 'zaini',
+        label: 'Zaini & Borsa Trauma',
+        title: 'Zaini di Soccorso & Borsa Trauma',
+        subtitle: 'Tasche esterne, scomparti interni e pouch colorate',
+        schematicLabel: 'DOTAZIONE MOBILE - ZAINI E BORSE',
+        svg: `
+          <svg viewBox="0 0 400 54" class="w-full max-w-md h-12 text-slate-400">
+            <rect x="45" y="6" width="90" height="42" rx="12" fill="none" stroke="#DC2626" stroke-width="2"/>
+            <text x="90" y="30" font-size="8" text-anchor="middle" fill="#DC2626" font-weight="bold">ZAINO ROSSO</text>
+            <rect x="155" y="6" width="90" height="42" rx="12" fill="none" stroke="#D97706" stroke-width="2"/>
+            <text x="200" y="30" font-size="8" text-anchor="middle" fill="#D97706" font-weight="bold">PEDIATRICO</text>
+            <rect x="265" y="6" width="90" height="42" rx="12" fill="none" stroke="#2563EB" stroke-width="2"/>
+            <text x="310" y="30" font-size="8" text-anchor="middle" fill="#2563EB" font-weight="bold">BORSA TRAUMA</text>
+          </svg>
+        `
+      },
+      cabina_gavoni: {
+        id: 'cabina_gavoni',
+        label: 'Cabina & Gavoni',
+        title: 'Cabina Guida & Gavoni Esterni',
+        subtitle: 'Presidi immobilizzazione (spinale, ragno, steccobende) e dotazioni cabina',
+        schematicLabel: 'CABINA ANTERIORE & VANI ESTERNI',
+        svg: `
+          <svg viewBox="0 0 400 54" class="w-full max-w-md h-12 text-slate-400">
+            <path d="M20 46 L20 22 L65 8 L130 8 L130 46 Z" fill="none" stroke="currentColor" stroke-width="2"/>
+            <text x="78" y="32" font-size="8" text-anchor="middle" fill="currentColor" font-weight="bold">CABINA</text>
+            <rect x="145" y="10" width="235" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="262" y="31" font-size="8" text-anchor="middle" fill="currentColor" font-weight="bold">GAVONE ESTERNO / IMMOBILIZZAZIONE</text>
+          </svg>
+        `
+      }
+    };
+
+    // Palette colori disponibili per i Box
+    const COLOR_STYLES = {
+      slate:   { border: 'border-slate-300', bg: 'bg-white', badge: 'bg-slate-600', text: 'text-slate-700', lightBg: 'bg-slate-100' },
+      red:     { border: 'border-red-300', bg: 'bg-red-50/40', badge: 'bg-red-600', text: 'text-red-700', lightBg: 'bg-red-100' },
+      blue:    { border: 'border-blue-300', bg: 'bg-blue-50/40', badge: 'bg-blue-600', text: 'text-blue-700', lightBg: 'bg-blue-100' },
+      emerald: { border: 'border-emerald-300', bg: 'bg-emerald-50/40', badge: 'bg-emerald-600', text: 'text-emerald-700', lightBg: 'bg-emerald-100' },
+      amber:   { border: 'border-amber-300', bg: 'bg-amber-50/40', badge: 'bg-amber-500', text: 'text-amber-800', lightBg: 'bg-amber-100' },
+      purple:  { border: 'border-purple-300', bg: 'bg-purple-50/40', badge: 'bg-purple-600', text: 'text-purple-700', lightBg: 'bg-purple-100' }
+    };
+
+    // Dati iniziali dimostrativi (scheletro pulito con un paio di esempi)
+    function getStarterData() {
+      return {
+        vehicleName: 'AmbuCheck - Mezzo 01',
+        boxes: [
+          // Parete Sinistra
+          {
+            id: 'box_sx_1',
+            zone: 'parete_sx',
+            name: 'Pensile 1 - Vie Aeree',
+            subtitle: 'Alto a sinistra',
+            color: 'blue',
+            span: 2,
+            items: [
+              { id: 'it_1', name: 'Pallone Ambu Adulto', qty: 1, note: 'Con reservoir e maschera n.4/5' },
+              { id: 'it_2', name: 'Cannule di Guedel (set)', qty: 1, note: 'Misure dalla 00 alla 5' }
+            ]
+          },
+          {
+            id: 'box_sx_2',
+            zone: 'parete_sx',
+            name: 'Pensile 2 - Medicazione',
+            subtitle: 'Alto centrale',
+            color: 'emerald',
+            span: 2,
+            items: [
+              { id: 'it_3', name: 'Garze sterili 10x10', qty: 10, note: 'Confezioni singole' },
+              { id: 'it_4', name: 'Bende orlate varie misure', qty: 6, note: '' }
+            ]
+          },
+          {
+            id: 'box_sx_3',
+            zone: 'parete_sx',
+            name: 'Cassetto A - Diagnostica',
+            subtitle: 'Sotto piano lavoro',
+            color: 'purple',
+            span: 2,
+            items: [
+              { id: 'it_5', name: 'Saturimetro da dito', qty: 2, note: 'Controllare batterie' },
+              { id: 'it_6', name: 'Sfigmomanometro + Fonendo', qty: 1, note: '' }
+            ]
+          },
+          {
+            id: 'box_sx_4',
+            zone: 'parete_sx',
+            name: 'Cassetto B - DPI & Guanti',
+            subtitle: 'In basso',
+            color: 'slate',
+            span: 2,
+            items: [
+              { id: 'it_7', name: 'Guanti in nitrile (M / L)', qty: 2, note: 'Scatole da 100 pz' }
+            ]
+          },
+          // Parete Destra
+          {
+            id: 'box_dx_1',
+            zone: 'parete_dx',
+            name: 'Postazione DAE',
+            subtitle: 'Parete centrale',
+            color: 'red',
+            span: 2,
+            items: [
+              { id: 'it_8', name: 'Defibrillatore Semiautomatico (DAE)', qty: 1, note: 'Piastre adulto + chiave pediatrica' }
+            ]
+          },
+          {
+            id: 'box_dx_2',
+            zone: 'parete_dx',
+            name: 'Vano Ossigeno & Aspiratore',
+            subtitle: 'Lato portellone',
+            color: 'blue',
+            span: 2,
+            items: [
+              { id: 'it_9', name: 'Maschera con Reservoir O2', qty: 3, note: 'Adulto' },
+              { id: 'it_10', name: 'Sondini aspirazione rigidi (Yankauer)', qty: 2, note: '' }
+            ]
+          },
+          // Zaini
+          {
+            id: 'box_z_1',
+            zone: 'zaini',
+            name: 'Zaino Rosso - Tasca Frontale',
+            subtitle: 'Esterna grande',
+            color: 'red',
+            span: 2,
+            items: [
+              { id: 'it_11', name: 'Laccio emostatico Tourniquet', qty: 2, note: 'CAT Gen 7' }
+            ]
+          },
+          {
+            id: 'box_z_2',
+            zone: 'zaini',
+            name: 'Zaino Pediatrico',
+            subtitle: 'Vano dedicato',
+            color: 'amber',
+            span: 2,
+            items: [
+              { id: 'it_12', name: 'Saturimetro Pediatrico', qty: 1, note: 'Tasca superiore' }
+            ]
+          },
+          // Cabina e Gavoni
+          {
+            id: 'box_cg_1',
+            zone: 'cabina_gavoni',
+            name: 'Gavone Esterno - Immobilizzazione',
+            subtitle: 'Sportello laterale',
+            color: 'amber',
+            span: 4,
+            items: [
+              { id: 'it_13', name: 'Tavola Spinale + Ragno + Fermacapo', qty: 1, note: '' },
+              { id: 'it_14', name: 'Collari Cervicali (set regolabili)', qty: 2, note: 'Adulto + Pediatrico' }
+            ]
+          }
+        ]
+      };
+    }
+
+    // Stato globale dell'app
+    let appData = loadData();
+    let currentZone = 'parete_sx';
+    let isEditMode = false;
+    let isQuizMode = false;
+    let activeBoxId = null; // Box attualmente aperto nella modale
+    let highlightedBoxId = null;
+
+    // Stato Quiz
+    let quizCurrentTarget = null; // { item, box }
+    let quizScore = 0;
+    let quizTotal = 0;
+    let quizAnsweredCurrent = false;
+
+    // Carica dati da localStorage o usa template iniziale
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.boxes)) return parsed;
+        }
+      } catch (e) {
+        console.error('Errore lettura localStorage:', e);
+      }
+      return getStarterData();
+    }
+
+    // Salva dati in localStorage
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        showToast('Errore salvataggio locale', 'error');
+      }
+      updateGlobalStats();
+    }
+
+    // Inizializzazione al caricamento della pagina
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('header-vehicle-name').textContent = appData.vehicleName || 'AmbuCheck';
+      selectZone('parete_sx');
+      updateGlobalStats();
+      lucide.createIcons();
+
+      // Chiudi dropdown ricerca cliccando fuori
+      document.addEventListener('click', (e) => {
+        const searchInput = document.getElementById('global-search-input');
+        const dropdown = document.getElementById('search-results-dropdown');
+        if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+          dropdown.classList.add('hidden');
+        }
+      });
+    });
+
+    // =========================================================================
+    // NAVIGAZIONE ZONE & RENDERING SAGOMA
+    // =========================================================================
+    function selectZone(zoneId) {
+      currentZone = zoneId;
+      const meta = ZONES_META[zoneId];
+
+      // Aggiorna stile Tab
+      document.querySelectorAll('.zone-tab').forEach(btn => {
+        btn.classList.remove('bg-red-600', 'text-white', 'shadow-sm');
+        btn.classList.add('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
+      });
+      const activeTab = document.getElementById(`tab-${zoneId}`);
+      if (activeTab) {
+        activeTab.classList.remove('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
+        activeTab.classList.add('bg-red-600', 'text-white', 'shadow-sm');
+      }
+
+      // Aggiorna testi e SVG sagoma
+      document.getElementById('current-zone-title').textContent = meta.title;
+      document.getElementById('current-zone-subtitle').textContent = meta.subtitle;
+      document.getElementById('schematic-label').textContent = meta.schematicLabel;
+      document.getElementById('zone-svg-header').innerHTML = meta.svg;
+
+      renderBoxesGrid();
+    }
+
+    function renderBoxesGrid() {
+      const grid = document.getElementById('boxes-grid');
+      const emptyState = document.getElementById('empty-zone-state');
+      const zoneBoxes = appData.boxes.filter(b => b.zone === currentZone);
+
+      document.getElementById('zone-box-counter').textContent = `${zoneBoxes.length} scompart${zoneBoxes.length === 1 ? 'o' : 'i'}`;
+
+      if (zoneBoxes.length === 0) {
+        grid.innerHTML = '';
+        grid.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      grid.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = zoneBoxes.map(box => {
+        const style = COLOR_STYLES[box.color] || COLOR_STYLES.slate;
+        const spanClass = box.span === 4 ? 'col-span-2 sm:col-span-4' : (box.span === 2 ? 'col-span-2' : 'col-span-1');
+        const isHighlighted = highlightedBoxId === box.id;
+        const previewItems = box.items.slice(0, 3).map(i => i.name).join(', ');
+
+        return `
+          <div
+            id="card-${box.id}"
+            onclick="handleBoxClick('${box.id}')"
+            class="${spanClass} ${style.bg} ${style.border} ${isHighlighted ? 'box-highlighted' : ''} group relative rounded-2xl border-2 p-3.5 cursor-pointer hover:shadow-md active:scale-[0.98] transition-all flex flex-col justify-between min-h-[112px]"
+          >
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-1">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide ${style.text}">
+                  <span class="w-2.5 h-2.5 rounded-full ${style.badge}"></span>
+                  ${escapeHtml(box.subtitle || 'Vano')}
+                </span>
+
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded-lg ${style.lightBg} ${style.text}">
+                  ${box.items.length}
+                </span>
+              </div>
+
+              <h3 class="font-extrabold text-sm sm:text-base text-slate-900 leading-snug">
+                ${escapeHtml(box.name)}
+              </h3>
+            </div>
+
+            <div class="mt-2.5 pt-2 border-t border-slate-200/70 flex items-center justify-between gap-2">
+              <p class="text-[11px] text-slate-500 truncate">
+                ${box.items.length > 0 ? escapeHtml(previewItems) : '<span class="italic text-slate-400">Vuoto - tocca per aggiungere</span>'}
+              </p>
+              ${isEditMode ? `
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); openBoxModal('${box.id}')"
+                  class="p-1.5 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 shrink-0"
+                  title="Modifica scomparto"
+                >
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+              ` : `
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform shrink-0"></i>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function handleBoxClick(boxId) {
+      // Se siamo in modalità Quiz, verifica la risposta!
+      if (isQuizMode && quizCurrentTarget) {
+        evaluateQuizAnswer(boxId);
+        return;
+      }
+      // Altrimenti apri la modale col contenuto del box
+      openBoxDetailModal(boxId);
+    }
+
+    // =========================================================================
+    // BARRA DI RICERCA GLOBALE IN TEMPO REALE
+    // =========================================================================
+    function handleSearch(query) {
+      const dropdown = document.getElementById('search-results-dropdown');
+      const clearBtn = document.getElementById('clear-search-btn');
+      const trimmed = query.trim().toLowerCase();
+
+      if (!trimmed) {
+        dropdown.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        return;
+      }
+
+      clearBtn.classList.remove('hidden');
+
+      // Cerca in tutti i presidi di tutti i box
+      const matches = [];
+      appData.boxes.forEach(box => {
+        const zoneLabel = ZONES_META[box.zone]?.label || box.zone;
+        box.items.forEach(item => {
+          if (
+            item.name.toLowerCase().includes(trimmed) ||
+            (item.note && item.note.toLowerCase().includes(trimmed))
+          ) {
+            matches.push({ item, box, zoneLabel });
+          }
+        });
+      });
+
+      if (matches.length === 0) {
+        dropdown.innerHTML = `
+          <div class="p-4 text-center text-xs text-slate-500">
+            Nessun presidio trovato per "<strong>${escapeHtml(query)}</strong>"
+          </div>
+        `;
+      } else {
+        dropdown.innerHTML = matches.map(({ item, box, zoneLabel }) => {
+          const style = COLOR_STYLES[box.color] || COLOR_STYLES.slate;
+          return `
+            <button
+              type="button"
+              onclick="jumpToSearchResult('${box.zone}', '${box.id}')"
+              class="w-full text-left px-4 py-3 hover:bg-slate-50 active:bg-slate-100 flex items-center justify-between gap-3 transition"
+            >
+              <div class="min-w-0">
+                <div class="font-bold text-sm text-slate-900 truncate">
+                  ${escapeHtml(item.name)}
+                  <span class="text-xs font-semibold text-slate-500 ml-1">(x${item.qty})</span>
+                </div>
+                ${item.note ? `<div class="text-[11px] text-slate-500 truncate">${escapeHtml(item.note)}</div>` : ''}
+                <div class="mt-1 flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-200 text-slate-700">${escapeHtml(zoneLabel)}</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${style.lightBg} ${style.text}">${escapeHtml(box.name)}</span>
+                </div>
+              </div>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-blue-600 shrink-0"></i>
+            </button>
+          `;
+        }).join('');
+      }
+
+      dropdown.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('global-search-input');
+      input.value = '';
+      document.getElementById('search-results-dropdown').classList.add('hidden');
+      document.getElementById('clear-search-btn').classList.add('hidden');
+    }
+
+    function jumpToSearchResult(zoneId, boxId) {
+      clearSearch();
+      highlightedBoxId = boxId;
+      selectZone(zoneId);
+
+      // Scorri fino al box ed evidenzialo
+      setTimeout(() => {
+        const card = document.getElementById(`card-${boxId}`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        // Rimuovi l'evidenziazione dopo l'animazione
+        setTimeout(() => {
+          highlightedBoxId = null;
+        }, 3600);
+      }, 100);
+    }
+
+    // =========================================================================
+    // MODALE DETTAGLIO BOX & GESTIONE PRESIDI INTERNI
+    // =========================================================================
+    function openBoxDetailModal(boxId) {
+      const box = appData.boxes.find(b => b.id === boxId);
+      if (!box) return;
+
+      activeBoxId = boxId;
+      const style = COLOR_STYLES[box.color] || COLOR_STYLES.slate;
+      const zoneLabel = ZONES_META[box.zone]?.label || box.zone;
+
+      document.getElementById('modal-box-zone-label').textContent = zoneLabel;
+      document.getElementById('modal-box-title').textContent = box.name;
+      document.getElementById('modal-box-color-dot').className = `w-3.5 h-10 rounded-full ${style.badge} shrink-0`;
+
+      renderBoxItemsList();
+      document.getElementById('box-detail-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeBoxDetailModal() {
+      activeBoxId = null;
+      document.getElementById('box-detail-modal').classList.add('hidden');
+      renderBoxesGrid();
+    }
+
+    function renderBoxItemsList() {
+      const box = appData.boxes.find(b => b.id === activeBoxId);
+      if (!box) return;
+
+      const listEl = document.getElementById('modal-items-list');
+      document.getElementById('modal-box-count').textContent = `${box.items.length} presidi in questo scomparto`;
+
+      if (box.items.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-8 text-center text-xs text-slate-400">
+            Questo box è attualmente vuoto.<br/>Usa il campo qui sopra per inserire il primo presidio.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = box.items.map(item => `
+        <div class="py-3 flex items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center justify-center min-w-[26px] px-1.5 py-0.5 rounded-lg bg-slate-800 text-white text-xs font-extrabold">
+                ${item.qty}
+              </span>
+              <span class="font-bold text-sm text-slate-900 break-words">${escapeHtml(item.name)}</span>
+            </div>
+            ${item.note ? `<p class="text-xs text-slate-500 mt-1 pl-8">${escapeHtml(item.note)}</p>` : ''}
+          </div>
+
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="changeItemQty('${item.id}', -1)" title="Diminuisci quantità" class="w-7 h-7 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 font-bold text-sm flex items-center justify-center">-</button>
+            <button onclick="changeItemQty('${item.id}', 1)" title="Aumenta quantità" class="w-7 h-7 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 font-bold text-sm flex items-center justify-center">+</button>
+            <button onclick="deleteItem('${item.id}')" title="Elimina presidio" class="w-7 h-7 rounded-lg text-red-500 hover:bg-red-50 flex items-center justify-center ml-1">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function handleAddItem(e) {
+      e.preventDefault();
+      const box = appData.boxes.find(b => b.id === activeBoxId);
+      if (!box) return;
+
+      const nameInput = document.getElementById('new-item-name');
+      const qtyInput = document.getElementById('new-item-qty');
+      const noteInput = document.getElementById('new-item-note');
+
+      const name = nameInput.value.trim();
+      const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+      const note = noteInput.value.trim();
+
+      if (!name) return;
+
+      box.items.push({
+        id: 'it_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        qty,
+        note
+      });
+
+      nameInput.value = '';
+      qtyInput.value = '1';
+      noteInput.value = '';
+      nameInput.focus();
+
+      saveData();
+      renderBoxItemsList();
+      renderBoxesGrid();
+      showToast('Presidio aggiunto!', 'success');
+    }
+
+    function changeItemQty(itemId, delta) {
+      const box = appData.boxes.find(b => b.id === activeBoxId);
+      if (!box) return;
+      const item = box.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      item.qty = Math.max(1, item.qty + delta);
+      saveData();
+      renderBoxItemsList();
+    }
+
+    function deleteItem(itemId) {
+      const box = appData.boxes.find(b => b.id === activeBoxId);
+      if (!box) return;
+      box.items = box.items.filter(i => i.id !== itemId);
+      saveData();
+      renderBoxItemsList();
+      renderBoxesGrid();
+      showToast('Presidio rimosso', 'info');
+    }
+
+    // =========================================================================
+    // MODALITÀ MODIFICA & EDITOR SCOMPARTI (BOX)
+    // =========================================================================
+    function toggleEditMode() {
+      if (isQuizMode) toggleQuizMode(); // Esci dal quiz se attivo
+      isEditMode = !isEditMode;
+
+      const btn = document.getElementById('btn-toggle-edit');
+      const badge = document.getElementById('mode-badge');
+      const addBoxBtn = document.getElementById('btn-add-box');
+
+      if (isEditMode) {
+        btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-300');
+        btn.classList.add('bg-amber-500', 'text-white', 'border-amber-600');
+        badge.classList.remove('hidden');
+        addBoxBtn.classList.remove('hidden');
+        addBoxBtn.classList.add('inline-flex');
+        showToast('Modalità Modifica attiva: aggiungi o personalizza i box', 'info');
+      } else {
+        btn.classList.add('bg-white', 'text-slate-700', 'border-slate-300');
+        btn.classList.remove('bg-amber-500', 'text-white', 'border-amber-600');
+        badge.classList.add('hidden');
+        addBoxBtn.classList.add('hidden');
+        addBoxBtn.classList.remove('inline-flex');
+      }
+
+      renderBoxesGrid();
+    }
+
+    function enableEditAndAddBox() {
+      if (!isEditMode) toggleEditMode();
+      openBoxModal();
+    }
+
+    function openEditCurrentBoxModal() {
+      const boxId = activeBoxId;
+      closeBoxDetailModal();
+      openBoxModal(boxId);
+    }
+
+    function openBoxModal(boxId = null) {
+      const modal = document.getElementById('box-editor-modal');
+      const title = document.getElementById('box-editor-title');
+      const delBtn = document.getElementById('btn-delete-box');
+
+      if (boxId) {
+        const box = appData.boxes.find(b => b.id === boxId);
+        if (!box) return;
+        title.textContent = 'Modifica Scomparto';
+        document.getElementById('edit-box-id').value = box.id;
+        document.getElementById('edit-box-name').value = box.name;
+        document.getElementById('edit-box-subtitle').value = box.subtitle || '';
+        document.getElementById('edit-box-span').value = String(box.span || 1);
+        document.getElementById('edit-box-color').value = box.color || 'slate';
+        delBtn.classList.remove('hidden');
+      } else {
+        title.textContent = `Nuovo Box in "${ZONES_META[currentZone].label}"`;
+        document.getElementById('edit-box-id').value = '';
+        document.getElementById('edit-box-name').value = '';
+        document.getElementById('edit-box-subtitle').value = '';
+        document.getElementById('edit-box-span').value = '2';
+        document.getElementById('edit-box-color').value = 'blue';
+        delBtn.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeBoxEditorModal() {
+      document.getElementById('box-editor-modal').classList.add('hidden');
+    }
+
+    function saveBoxEditor(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-box-id').value;
+      const name = document.getElementById('edit-box-name').value.trim();
+      const subtitle = document.getElementById('edit-box-subtitle').value.trim();
+      const span = parseInt(document.getElementById('edit-box-span').value, 10) || 1;
+      const color = document.getElementById('edit-box-color').value;
+
+      if (!name) return;
+
+      if (id) {
+        const box = appData.boxes.find(b => b.id === id);
+        if (box) {
+          box.name = name;
+          box.subtitle = subtitle;
+          box.span = span;
+          box.color = color;
+        }
+        showToast('Scomparto aggiornato', 'success');
+      } else {
+        appData.boxes.push({
+          id: 'box_' + Date.now(),
+          zone: currentZone,
+          name,
+          subtitle,
+          span,
+          color,
+          items: []
+        });
+        showToast('Nuovo scomparto creato!', 'success');
+      }
+
+      saveData();
+      closeBoxEditorModal();
+      renderBoxesGrid();
+    }
+
+    function deleteBoxWithConfirm() {
+      const id = document.getElementById('edit-box-id').value;
+      if (!id) return;
+      appData.boxes = appData.boxes.filter(b => b.id !== id);
+      saveData();
+      closeBoxEditorModal();
+      renderBoxesGrid();
+      showToast('Scomparto eliminato', 'info');
+    }
+
+    // =========================================================================
+    // MODALITÀ QUIZ / ALLENAMENTO
+    // =========================================================================
+    function toggleQuizMode() {
+      if (isEditMode) toggleEditMode(); // Esci da modifica se attiva
+
+      // Verifica che ci siano almeno 2 presidi inseriti
+      const allItems = getAllItemsWithBox();
+      if (!isQuizMode && allItems.length === 0) {
+        showToast('Inserisci prima qualche presidio nei box per avviare il Quiz!', 'error');
+        return;
+      }
+
+      isQuizMode = !isQuizMode;
+      const banner = document.getElementById('quiz-banner');
+      const btn = document.getElementById('btn-toggle-quiz');
+
+      if (isQuizMode) {
+        quizScore = 0;
+        quizTotal = 0;
+        updateQuizScoreUI();
+        banner.classList.remove('hidden');
+        btn.classList.add('ring-2', 'ring-blue-300');
+        nextQuizQuestion();
+      } else {
+        quizCurrentTarget = null;
+        banner.classList.add('hidden');
+        btn.classList.remove('ring-2', 'ring-blue-300');
+      }
+    }
+
+    function getAllItemsWithBox() {
+      const list = [];
+      appData.boxes.forEach(box => {
+        box.items.forEach(item => {
+          list.push({ item, box });
+        });
+      });
+      return list;
+    }
+
+    function nextQuizQuestion() {
+      const pool = getAllItemsWithBox();
+      if (pool.length === 0) return;
+
+      // Evita di ripetere lo stesso identico oggetto se ce ne sono altri
+      let candidate = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && quizCurrentTarget && candidate.item.id === quizCurrentTarget.item.id) {
+        candidate = pool.find(p => p.item.id !== quizCurrentTarget.item.id) || candidate;
+      }
+
+      quizCurrentTarget = candidate;
+      quizAnsweredCurrent = false;
+
+      document.getElementById('quiz-question-item').textContent = candidate.item.name;
+      const feedback = document.getElementById('quiz-feedback-msg');
+      feedback.textContent = 'Naviga tra le zone e tocca il box in cui si trova!';
+      feedback.className = 'text-xs font-semibold mt-0.5 text-blue-200';
+    }
+
+    function evaluateQuizAnswer(clickedBoxId) {
+      if (!quizCurrentTarget || quizAnsweredCurrent) return;
+
+      const feedback = document.getElementById('quiz-feedback-msg');
+      quizTotal++;
+
+      if (clickedBoxId === quizCurrentTarget.box.id) {
+        quizScore++;
+        quizAnsweredCurrent = true;
+        feedback.textContent = `Esatto! Si trova in "${quizCurrentTarget.box.name}". Prossima domanda...`;
+        feedback.className = 'text-xs font-bold mt-0.5 text-emerald-300';
+        updateQuizScoreUI();
+
+        setTimeout(() => {
+          if (isQuizMode) nextQuizQuestion();
+        }, 1400);
+      } else {
+        const clickedBox = appData.boxes.find(b => b.id === clickedBoxId);
+        const correctZoneLabel = ZONES_META[quizCurrentTarget.box.zone]?.label || '';
+        feedback.textContent = `Non è in "${clickedBox?.name || 'questo box'}". Riprova! (Indizio: ${correctZoneLabel})`;
+        feedback.className = 'text-xs font-bold mt-0.5 text-amber-300';
+        updateQuizScoreUI();
+      }
+    }
+
+    function updateQuizScoreUI() {
+      document.getElementById('quiz-score').textContent = quizScore;
+      document.getElementById('quiz-total').textContent = quizTotal;
+    }
+
+    // =========================================================================
+    // IMPOSTAZIONI, EXPORT / IMPORT JSON E RESET
+    // =========================================================================
+    function openSettingsModal() {
+      document.getElementById('settings-vehicle-name').value = appData.vehicleName || 'AmbuCheck';
+      document.getElementById('settings-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function saveVehicleName() {
+      const val = document.getElementById('settings-vehicle-name').value.trim() || 'AmbuCheck';
+      appData.vehicleName = val;
+      document.getElementById('header-vehicle-name').textContent = val;
+      saveData();
+      showToast('Nome ambulanza aggiornato', 'success');
+    }
+
+    function exportJSON() {
+      const dataStr = JSON.stringify(appData, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = (appData.vehicleName || 'ambucheck').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      a.href = url;
+      a.download = `${safeName}-checklist.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File JSON scaricato!', 'success');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.boxes)) {
+            throw new Error('Formato non valido');
+          }
+          appData = parsed;
+          document.getElementById('header-vehicle-name').textContent = appData.vehicleName || 'AmbuCheck';
+          saveData();
+          selectZone(currentZone);
+          closeSettingsModal();
+          showToast('Configurazione importata con successo!', 'success');
+        } catch (err) {
+          showToast('Errore: file JSON non valido', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function clearAllToEmptySkeleton() {
+      appData = {
+        vehicleName: appData.vehicleName || 'La Mia Ambulanza',
+        boxes: []
+      };
+      saveData();
+      selectZone('parete_sx');
+      closeSettingsModal();
+      if (!isEditMode) toggleEditMode();
+      showToast('Mappa svuotata! Ora puoi creare i tuoi box da zero.', 'info');
+    }
+
+    function restoreStarterTemplate() {
+      appData = getStarterData();
+      document.getElementById('header-vehicle-name').textContent = appData.vehicleName;
+      saveData();
+      selectZone('parete_sx');
+      closeSettingsModal();
+      showToast('Struttura base ripristinata', 'success');
+    }
+
+    // =========================================================================
+    // UTILITY & TOAST
+    // =========================================================================
+    function updateGlobalStats() {
+      const totalItems = appData.boxes.reduce((acc, b) => acc + b.items.length, 0);
+      document.getElementById('total-items-badge').textContent = `${totalItems} presidi in ${appData.boxes.length} box`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-700 text-white',
+        error: 'bg-red-700 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs font-bold text-center transition-all duration-300 opacity-0 translate-y-2`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
